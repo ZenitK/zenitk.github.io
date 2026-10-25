@@ -15,7 +15,8 @@ if (import.meta.env.DEV && "serviceWorker" in navigator) {
     });
 }
 
-const host = document.getElementById("guitar-tuner-app");
+const hostId = `${import.meta.env.VITE_TUNER_INSTRUMENT ?? "guitar"}-tuner-app`;
+const host = document.getElementById(hostId);
 
 if (host) {
   const shadow = host.attachShadow({ mode: "open" });
