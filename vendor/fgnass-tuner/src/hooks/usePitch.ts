@@ -29,10 +29,9 @@ const HOLD_MS = 700;
  * needle holds steady through it and only tracks the settled, sustained tone.
  */
 // Phone microphones often apply processing even when the related constraints
-// are disabled. Their captured guitar signal can fall below the desktop-tuned
-// 0.9 threshold, so accept a moderately confident fundamental and let the
-// stability window reject transient noise.
-const CLARITY_GATE = 0.72;
+// are disabled. Accept a moderately confident fundamental and let the stability
+// window reject transient noise.
+const CLARITY_GATE = 0.68;
 /** A jump larger than this (cents) is a new note → snap instead of gliding. */
 const NEW_NOTE_CENTS = 250;
 /**
@@ -44,7 +43,7 @@ const NEW_NOTE_CENTS = 250;
  * Slow peg-turns stay within the tolerance; a fast crank may briefly drop out.
  */
 const STABILITY_WINDOW = 3; // ~120 ms at the detection rate
-const STABILITY_CENTS = 28;
+const STABILITY_CENTS = 55;
 /** Keep harmonics for the spectral refinement; only cut hiss above this (Hz). */
 const LOWPASS_HZ = 5000;
 
@@ -74,6 +73,7 @@ export function usePitch(range: PitchRange) {
   const lastGoodAtRef = useRef<number>(0);
   const lastDetectAtRef = useRef<number>(0);
   const lastFilterAtRef = useRef<number>(0);
+  const resumeListenerRef = useRef<(() => void) | null>(null);
   const recentCentsRef = useRef<number[]>([]); // raw detections, for the stability gate
 
   // Detector, smoothing filter and audio nodes live in refs so they can be
@@ -100,6 +100,11 @@ export function usePitch(range: PitchRange) {
 
   const stop = useCallback(() => {
     cancelAnimationFrame(rafRef.current);
+    if (resumeListenerRef.current) {
+      document.removeEventListener("visibilitychange", resumeListenerRef.current);
+      document.removeEventListener("pointerdown", resumeListenerRef.current);
+      resumeListenerRef.current = null;
+    }
     for (const t of streamRef.current?.getTracks() ?? []) t.stop();
     streamRef.current = null;
     ctxRef.current?.close().catch(() => {});
@@ -110,6 +115,8 @@ export function usePitch(range: PitchRange) {
     recentCentsRef.current.length = 0;
     smoothedRef.current = -1;
     lastFilterAtRef.current = 0;
+    lastGoodAtRef.current = 0;
+    lastDetectAtRef.current = 0;
     reading.value = NO_READING;
     status.value = "idle";
   }, []);
@@ -122,6 +129,13 @@ export function usePitch(range: PitchRange) {
       return;
     }
     status.value = "requesting";
+    recentCentsRef.current.length = 0;
+    filterRef.current.reset();
+    smoothedRef.current = -1;
+    lastGoodAtRef.current = 0;
+    lastDetectAtRef.current = 0;
+    lastFilterAtRef.current = 0;
+    reading.value = NO_READING;
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: {
@@ -135,6 +149,17 @@ export function usePitch(range: PitchRange) {
       const ctx = new AudioContext();
       await ctx.resume();
       ctxRef.current = ctx;
+
+      // Mobile browsers can suspend audio when the page is backgrounded.
+      // Resume on return so the analyser receives fresh microphone samples.
+      const resumeAudio = () => {
+        if (document.visibilityState === "visible" && ctx.state === "suspended") {
+          void ctx.resume().catch(() => {});
+        }
+      };
+      resumeListenerRef.current = resumeAudio;
+      document.addEventListener("visibilitychange", resumeAudio);
+      document.addEventListener("pointerdown", resumeAudio);
 
       // source → high-pass (kill rumble) → low-pass (kill hiss, keep harmonics)
       // → analyser.

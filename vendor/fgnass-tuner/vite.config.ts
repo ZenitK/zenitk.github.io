@@ -1,18 +1,15 @@
 import preact from "@preact/preset-vite";
 import { defineConfig } from "vite";
 
-const instrument = process.env.VITE_TUNER_INSTRUMENT ?? "guitar";
-const assetName = instrument === "guitar" ? "guitar-tuner" : `${instrument}-tuner`;
-
 export default defineConfig({
-  base: `/assets/${assetName}/`,
+  base: "/assets/guitar-tuner/",
   plugins: [preact()],
   build: {
-    outDir: `../../assets/${assetName}`,
+    outDir: "../../assets/guitar-tuner",
     emptyOutDir: true,
     rollupOptions: {
       output: {
-        entryFileNames: `${assetName}.js`,
+        entryFileNames: "guitar-tuner.js",
         assetFileNames: "[name][extname]",
       },
     },

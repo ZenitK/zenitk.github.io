@@ -10,8 +10,8 @@ import {
 } from "../lib/notes";
 import type { Reading } from "./usePitch";
 
-const IN_TUNE_ENTER = 3;
-const IN_TUNE_LEAVE = 6;
+const IN_TUNE_ENTER = 8;
+const IN_TUNE_LEAVE = 12;
 
 interface UseTuningSessionOptions {
   instrument: Instrument;

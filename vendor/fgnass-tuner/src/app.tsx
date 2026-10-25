@@ -10,15 +10,11 @@ import { useInstallPrompt } from "./hooks/useInstallPrompt";
 import { usePitch } from "./hooks/usePitch";
 import { useTuningSession } from "./hooks/useTuningSession";
 import { useWakeLock } from "./hooks/useWakeLock";
-import { DEFAULT_INSTRUMENT, INSTRUMENTS, type Instrument } from "./lib/instruments";
+import { DEFAULT_INSTRUMENT, type Instrument } from "./lib/instruments";
 import type { Tuning } from "./lib/notes";
 import { Button } from "./ui/Button";
 
 const INSTALL_DISMISSED_KEY = "tuner:install-dismissed";
-
-const initialInstrument =
-  INSTRUMENTS.find((item) => item.id === import.meta.env.VITE_TUNER_INSTRUMENT) ??
-  DEFAULT_INSTRUMENT;
 
 function readInstallDismissed(): boolean {
   try {
@@ -29,8 +25,8 @@ function readInstallDismissed(): boolean {
 }
 
 export function App() {
-  const instrument = useSignal<Instrument>(initialInstrument);
-  const tuning = useSignal<Tuning>(initialInstrument.tunings[0]);
+  const instrument = useSignal<Instrument>(DEFAULT_INSTRUMENT);
+  const tuning = useSignal<Tuning>(DEFAULT_INSTRUMENT.tunings[0]);
   const auto = useSignal(true);
   const manualIndex = useSignal(0);
 
