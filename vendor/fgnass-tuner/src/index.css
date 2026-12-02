@@ -8,7 +8,7 @@
   src: url("/assets/guitar-tuner/oswald.woff") format("woff");
 }
 
-:root {
+:host {
   --bg: #16202c;
   --bg-rgb: 22 32 44;
   --bg-deep: #101820;
@@ -24,8 +24,8 @@
   --white: #fff;
   --switch-off: #405465;
   --scrim: rgba(0, 0, 0, 0.55);
-  --sheet-bg: rgba(var(--bg-deep-rgb), 0.82);
-  --sheet-active-bg: rgba(var(--accent-rgb), 0.14);
+  --sheet-bg: rgb(var(--bg-deep-rgb) / 0.96);
+  --sheet-active-bg: rgb(var(--accent-rgb) / 0.14);
   --centerline-idle: rgba(var(--text-rgb), 0.08);
   --accent-glow: rgba(var(--accent-rgb), 0.75);
   --accent-glow-strong: rgba(var(--accent-rgb), 0.85);
@@ -282,9 +282,11 @@ textarea {
 
 /* ---- Tuning sheet ---- */
 .sheet-dialog {
-  width: min(100%, 460px);
+  position: fixed;
+  inset: 0;
+  width: min(90vw, 460px);
   max-width: 100%;
-  margin: auto auto 0;
+  margin: auto;
   padding: 0;
   color: inherit;
   background: transparent;
@@ -301,7 +303,7 @@ textarea {
   width: 100%;
   background: var(--sheet-bg);
   backdrop-filter: blur(20px);
-  border-radius: 20px 20px 0 0;
+  border-radius: 20px;
   padding: 12px 12px max(env(safe-area-inset-bottom), 16px);
   max-height: 70dvh;
   overflow-y: auto;

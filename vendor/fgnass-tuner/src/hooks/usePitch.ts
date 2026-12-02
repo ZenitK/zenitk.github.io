@@ -31,7 +31,7 @@ const HOLD_MS = 700;
 // Phone microphones often apply processing even when the related constraints
 // are disabled. Accept a moderately confident fundamental and let the stability
 // window reject transient noise.
-const CLARITY_GATE = 0.68;
+const CLARITY_GATE = 0.55;
 /** A jump larger than this (cents) is a new note → snap instead of gliding. */
 const NEW_NOTE_CENTS = 250;
 /**
@@ -42,7 +42,7 @@ const NEW_NOTE_CENTS = 250;
  * consistency check that the old outlier-rejecting smoother used to provide.
  * Slow peg-turns stay within the tolerance; a fast crank may briefly drop out.
  */
-const STABILITY_WINDOW = 3; // ~120 ms at the detection rate
+const STABILITY_WINDOW = 2; // ~80 ms at the detection rate
 const STABILITY_CENTS = 55;
 /** Keep harmonics for the spectral refinement; only cut hiss above this (Hz). */
 const LOWPASS_HZ = 5000;
@@ -141,7 +141,8 @@ export function usePitch(range: PitchRange) {
         audio: {
           echoCancellation: false,
           noiseSuppression: false,
-          autoGainControl: false,
+          // Let the browser raise quiet instrument signals where supported.
+          autoGainControl: true,
         },
       });
       streamRef.current = stream;

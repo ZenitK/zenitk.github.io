@@ -59,8 +59,15 @@ describe("createPitchDetector.detect", () => {
 
   it("returns no pitch for sub-threshold noise", () => {
     const det = createPitchDetector({ minFreq: 55, maxFreq: 700 });
-    const buf = tone(110, 6, 0.001); // below RMS_THRESHOLD
+    const buf = tone(110, 6, 0.0001); // below RMS_THRESHOLD
     expect(det.detect(buf, SAMPLE_RATE).freq).toBe(-1);
+  });
+
+  it("detects a quiet charango note", () => {
+    const expected = noteFromName("E5").freq;
+    const det = createPitchDetector({ minFreq: 250, maxFreq: 1100 });
+    const result = det.detect(tone(expected, 6, 0.0005), SAMPLE_RATE);
+    expect(Math.abs(centsError(result.freq, expected))).toBeLessThan(8);
   });
 
   it("does not drop a strong low E down an octave", () => {
