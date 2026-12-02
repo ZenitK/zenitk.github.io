@@ -84,6 +84,14 @@ const ukuleleTunings: Tuning[] = [
   { id: "uke-baritone", name: "Baritone", strings: ["D3", "G3", "B3", "E4"] },
 ];
 
+const charangoTunings: Tuning[] = [
+  {
+    id: "charango-standard",
+    name: "Standard",
+    strings: ["G4", "C5", "E5", "A4", "E4"],
+  },
+];
+
 export const INSTRUMENTS: Instrument[] = [
   {
     id: "guitar",
@@ -102,6 +110,12 @@ export const INSTRUMENTS: Instrument[] = [
     name: "Ukulele",
     tunings: ukuleleTunings,
     range: { min: 130, max: 900 },
+  },
+  {
+    id: "charango",
+    name: "Charango",
+    tunings: charangoTunings,
+    range: { min: 250, max: 1100 },
   },
   {
     id: "chromatic",
